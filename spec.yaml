@@ -21,6 +21,9 @@ network:
     - "context7.com:443"
     - "api.deepseek.com:443"
     - "deb.nodesource.com:443"
+    # Ollama runs on the host. The proxy rewrites host.docker.internal to
+    # localhost before it forwards, so the rule names localhost with the port.
+    - "localhost:11434"
   serviceDomains:
     context7.com: context7
   serviceAuth:
@@ -44,6 +47,10 @@ environment:
     PLANNOTATOR_PORT: "19432"
     PLANNOTATOR_BROWSER: "none"
     BRAINSTORM_PORT: "19433"
+    # Ollama runs on the host, not in the sandbox. The proxy rewrites
+    # host.docker.internal to localhost. Values here are stored when the
+    # sandbox is created, so recreate it after a change.
+    OLLAMA_HOST: "http://host.docker.internal:11434"
   proxyManaged:
     - CONTEXT7_API_KEY
 
@@ -51,7 +58,10 @@ memory: |
   ## Sandbox environment
   You are running inside a Docker sandbox (microVM).
   The workspace is mounted at its absolute host path.
-  Available providers: OpenRouter (free tier) and GitHub Copilot.
+  Available providers: OpenRouter (free tier), GitHub Copilot, and Ollama.
+  Ollama runs on the host at http://host.docker.internal:11434, not in
+  the sandbox. Do not try to start Ollama here. After `ollama pull` on the
+  host, run /ollama-refresh in pi to see the new model.
   The visual companion (the superpowers brainstorm server) must start with
   --host 0.0.0.0 --url-host localhost so the published port 19433 reaches
   the host browser.

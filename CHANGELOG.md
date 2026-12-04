@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added
+- Ollama support: the template image installs `npm:pi-ollama`, and the kit sets
+  `OLLAMA_HOST=http://host.docker.internal:11434` with a `localhost:11434`
+  network rule, so host models appear as extra `/model` choices. Needs a rebuilt
+  `sbx-pi-template` image and `pi-sbx --new`
 - `PI_SBX_SESSIONS` env var: host directory for persistent pi sessions, shared by
   every project. Mounted read-write automatically (unless already covered by
   `PI_SBX_MOUNTS`) and used as `PI_CODING_AGENT_SESSION_DIR`. Default `~/.pi-sbx`,

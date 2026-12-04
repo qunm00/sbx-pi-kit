@@ -3,6 +3,7 @@
 Docker Sandbox kit for running the `pi` coding agent with:
 - OpenRouter free-tier models
 - OpenCode
+- Ollama models served by the host
 
 ## Prerequisites
 
@@ -191,3 +192,52 @@ sbx ports pi-sbx                                  # expect 127.0.0.1:19433->1943
 
 Only one sandbox can hold host port 19433 at a time. A fixed port allows one
 companion session at a time.
+
+## Ollama on the host
+
+The sandbox can use models that your host Ollama serves. They appear in `/model`
+as extra choices. The default model does not change.
+
+### Host prerequisites
+
+Ollama must run on the host, with a model pulled. For example:
+
+```bash
+ollama list                                  # expect the model, for example gemma3:4b
+ollama serve                                 # if it is not already running
+```
+
+The kit sets `OLLAMA_HOST=http://host.docker.internal:11434` and allows
+`localhost:11434` through the sandbox network policy. The host proxy rewrites
+`host.docker.internal` to `localhost` before it forwards the request. If the
+sandbox still cannot connect, run this on the host:
+
+```bash
+sbx policy allow network localhost:11434
+```
+
+### Image requirement
+
+The `pi-ollama` extension ships in `nmiquan/sbx-pi-template`. Rebuild and push
+the template image first, as described in [Template](#template).
+
+### First run
+
+```bash
+pi-sbx --new
+sbx exec pi-sbx env | grep OLLAMA_HOST
+# expect OLLAMA_HOST=http://host.docker.internal:11434
+sbx exec pi-sbx curl -s -o /dev/null -w '%{http_code}\n' http://host.docker.internal:11434/api/tags
+# expect 200
+```
+
+### Inside pi
+
+`/ollama-status` shows the base URL, where that address came from, and the
+models on that server. `/model` lists the Ollama models next to the OpenRouter
+and Copilot models. After `ollama pull` on the host, run `/ollama-refresh`.
+
+### Troubleshooting
+
+Kit environment is stored when the sandbox is created, so a change needs
+`pi-sbx --new`. A blocked connection appears in the policy log.
