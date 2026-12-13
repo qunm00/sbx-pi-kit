@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added
+- `pi-deepseek-search` ships in the template image, so the agent has `web_search`
+  and `web_fetch` through DeepSeek's Search and Fetch APIs. It reuses
+  `DEEPSEEK_API_KEY` and the `api.deepseek.com` rule, so the kit adds no secret
+  and no domain. Each successful call costs 0.75 USD per 1,000 requests. Needs a
+  rebuilt `sbx-pi-template` image and `pi-sbx --new`
 - Ollama support: the template image installs `npm:pi-ollama`, and the kit sets
   `OLLAMA_HOST=http://host.docker.internal:11434` with a `localhost:11434`
   network rule, so host models appear as extra `/model` choices. Needs a rebuilt

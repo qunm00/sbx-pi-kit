@@ -4,6 +4,7 @@ Docker Sandbox kit for running the `pi` coding agent with:
 - OpenRouter free-tier models
 - OpenCode
 - Ollama models served by the host
+- Web search and page fetch through DeepSeek's Search and Fetch APIs
 
 ## Prerequisites
 
@@ -241,3 +242,35 @@ and Copilot models. After `ollama pull` on the host, run `/ollama-refresh`.
 
 Kit environment is stored when the sandbox is created, so a change needs
 `pi-sbx --new`. A blocked connection appears in the policy log.
+
+## Web search and fetch
+
+`pi-deepseek-search` ships in the template image, so the agent has two tools that
+work with any active model. `web_search` takes a query and returns titles, URLs,
+and summaries. `web_fetch` takes a URL and returns the page as Markdown.
+
+Both call `api.deepseek.com` with the DeepSeek key, so the kit needs no new
+domain and no new secret. Each successful call costs 0.75 USD per 1,000
+requests, and the tool footer shows an estimate. A failed request or an empty
+result is free.
+
+### First run
+
+```bash
+pi-sbx --new
+sbx exec pi-sbx grep -o 'pi-deepseek-search@[0-9.]*' ~/.pi/agent/settings.json
+# expect pi-deepseek-search@1.2.2 or a later version
+```
+
+The tools read the key from `DEEPSEEK_API_KEY`, which the secret in Prerequisites
+sets, or from the DeepSeek key in `/login`. When neither exists, the tool
+answers `No DeepSeek API key found`.
+
+The extension also has a mode that searches through the model, with
+`DEEPSEEK_SEARCH_BACKEND=server`, which adds model-token charges. The default
+standalone API is cheaper, so leave it alone unless you want the model to write
+and refine the query.
+
+An image built before this has no tools. Rebuild the template, as described in
+[Template](#template), then run `pi-sbx --new`. The version follows the image,
+because the build runs `pi update --extensions`.

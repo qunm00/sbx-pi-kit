@@ -65,3 +65,7 @@ memory: |
   The visual companion (the superpowers brainstorm server) must start with
   --host 0.0.0.0 --url-host localhost so the published port 19433 reaches
   the host browser.
+  web_search and web_fetch come from pi-deepseek-search. They call
+  api.deepseek.com with the DeepSeek key, so they need no other host. Each
+  successful call costs 0.75 USD per 1,000 requests. Search when the answer
+  needs the live web, not for what the workspace already holds.
